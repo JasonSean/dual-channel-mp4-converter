@@ -6,7 +6,9 @@
 
 **v1.1.0** · [GitHub 仓库](https://github.com/JasonSean/dual-channel-mp4-converter) · [GitHub Release](https://github.com/JasonSean/dual-channel-mp4-converter/releases/tag/v1.1.0) · [GPL-3.0-only](LICENSE)
 
-**双通道 MP4 转换器**是一款面向动效设计师和前端开发者的 macOS 桌面工具。你可以将 After Effects 导出的 ProRes 4444 MOV、Figma 导出的 VP9 Alpha WebM 或普通 MP4 批量转换为适合 WebGL 播放的双通道 H.264 MP4。
+**双通道 MP4 转换器**是一款面向 UI 设计师、动效设计师和前端开发者的桌面工具，支持 macOS 和 Windows（Windows 版正在开发中）。
+
+你可以将 After Effects 导出的 MOV（ProRes 4444 MOV）、WebM（如 Figma 导出的 VP9 Alpha WebM）或普通 MP4 批量转换为适合 WebGL 播放的带透明背景的 MP4 格式（双通道 H.264 MP4）。
 
 默认情况下，转换器将每一帧的彩色画面（RGB）放在左半边，将表示透明度的灰度蒙版（Alpha）放在右半边。网页只需解码一个视频，就能通过 WebGL 着色器合成两部分，还原透明效果。例如，你可以把同一段花瓣飘落的动画叠加在不同的网页背景上，无需为每张背景图重新导出视频。
 

@@ -6,11 +6,13 @@
 
 **v1.1.0** · [GitHub repository](https://github.com/JasonSean/dual-channel-mp4-converter) · [GitHub Release](https://github.com/JasonSean/dual-channel-mp4-converter/releases/tag/v1.1.0) · [GPL-3.0-only](LICENSE)
 
-**Dual-Channel MP4 Converter** is a macOS app for motion designers and front-end developers. Batch-convert ProRes 4444 MOV files from After Effects, VP9 Alpha WebM files from Figma, or standard MP4 files into dual-channel H.264 MP4 videos for WebGL.
+**Dual-Channel MP4 Converter** is a desktop app for UI designers, motion designers, and front-end developers. It’s designed for macOS and Windows (the Windows version is in development).
+
+You can batch-convert MOV files exported from After Effects (ProRes 4444 MOV), WebM files (such as VP9 Alpha WebM exported from Figma), or standard MP4 files into dual-channel H.264 MP4 videos that play with transparent backgrounds in WebGL.
 
 By default, each frame holds the color image (RGB) on the left and a grayscale opacity mask (alpha) on the right. The browser decodes a single video, and a WebGL shader combines the two halves to restore transparency. For example, you can layer the same animation of falling petals over different page backgrounds without exporting a separate video for each one.
 
-The interface is available in English and Simplified Chinese. All conversions run locally on your Mac, so you never need to upload your files.
+The interface is available in Simplified Chinese and English. All conversions run locally on your computer, so you never need to upload your files.
 
 ## Download the app
 
