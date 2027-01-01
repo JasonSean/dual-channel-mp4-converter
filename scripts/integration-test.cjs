@@ -10,8 +10,9 @@ const {
 } = require('../src/converter.cjs');
 
 const root = path.resolve(__dirname, '..');
-const ffmpeg = path.join(root, 'vendor/bin/ffmpeg');
-const ffprobe = path.join(root, 'vendor/bin/ffprobe');
+const bin = process.env.BIN_DIR || path.join(root, 'vendor/bin');
+const ffmpeg = path.join(bin, 'ffmpeg');
+const ffprobe = path.join(bin, 'ffprobe');
 const outputDirectory = path.join(root, 'work/integration-output');
 const inputs = process.argv.slice(2);
 if (!inputs.length) {

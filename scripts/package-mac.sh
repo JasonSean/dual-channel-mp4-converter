@@ -52,6 +52,15 @@ if [[ "${1:-}" == "--arm64" && "$APP_ARCH" != arm64 ]]; then
 fi
 for tool in ffmpeg ffprobe; do
   lipo "$BIN_DIR/$tool" -verify_arch "$APP_ARCH"
+  if LC_ALL=C grep -aEq '/Users/|/home/|/var/folders/' "$BIN_DIR/$tool"; then
+    echo "Personal build path found in $tool. Rebuild with scripts/build-media.sh." >&2
+    exit 1
+  fi
+  minimum="$(xcrun vtool -show-build "$BIN_DIR/$tool" | awk '/minos/{print $2; exit}')"
+  if [[ -z "$minimum" ]] || ! awk -v found="$minimum" -v expected="$MIN_MACOS" 'BEGIN {exit !(found+0 <= expected+0)}'; then
+    echo "Unexpected deployment target for $tool ($minimum), expected $MIN_MACOS or earlier." >&2
+    exit 1
+  fi
 done
 
 mkdir -p "$DIST_DIR"
@@ -77,6 +86,13 @@ cp "$ROOT_DIR/src/renderer/index.html" "$ROOT_DIR/src/renderer/styles.css" "$ROO
 cp "$ROOT_DIR/node_modules/lucide/dist/umd/lucide.js" "$APP_PAYLOAD/node_modules/lucide/dist/umd/lucide.js"
 cp "$BIN_DIR/ffmpeg" "$BIN_DIR/ffprobe" "$APP_RESOURCES/bin/"
 chmod 755 "$APP_RESOURCES/bin/ffmpeg" "$APP_RESOURCES/bin/ffprobe"
+# Executables in Resources are not signed by the app's recursive signature.
+for tool in "$APP_RESOURCES/bin/ffmpeg" "$APP_RESOURCES/bin/ffprobe"; do
+  if ! codesign --verify --strict "$tool" 2>/dev/null; then
+    codesign --force --sign - "$tool"
+  fi
+  codesign --verify --strict "$tool"
+done
 cp "$ROOT_DIR/assets/AppIcon.icns" "$APP_RESOURCES/AppIcon.icns"
 mkdir -p "$APP_PAYLOAD/assets"
 cp "$ROOT_DIR/assets/AppIcon.png" "$APP_PAYLOAD/assets/AppIcon.png"
@@ -87,11 +103,14 @@ cp "$ROOT_DIR/LICENSE" "$APP_RESOURCES/licenses/GPL-3.0.txt"
 cp "$ROOT_DIR/node_modules/lucide/LICENSE" "$APP_RESOURCES/licenses/lucide.LICENSE"
 cp "$(dirname "$ELECTRON_APP")/LICENSE" "$APP_RESOURCES/licenses/electron.LICENSE"
 cp "$(dirname "$ELECTRON_APP")/LICENSES.chromium.html" "$APP_RESOURCES/licenses/"
+chmod -R a+rX "$APP_PAYLOAD" "$APP_RESOURCES/licenses"
+chmod a+r "$APP_RESOURCES/AppIcon.icns" "$APP_RESOURCES/THIRD_PARTY_NOTICES.md"
 codesign --force --deep --sign - "$APP_DIR"
+codesign --verify --deep --strict "$APP_DIR"
 
 ZIP_PATH="$DIST_DIR/Dual-Channel-MP4-Converter-1.1.0-${APP_ARCH}.zip"
 rm -f "$ZIP_PATH"
-ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$ZIP_PATH"
+ditto -c -k --norsrc --keepParent "$APP_DIR" "$ZIP_PATH"
 
 echo "$APP_DIR"
 echo "$ZIP_PATH"

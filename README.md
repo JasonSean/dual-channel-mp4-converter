@@ -1,22 +1,46 @@
+**English** · [简体中文](README.zh-CN.md)
+
 <img src="assets/AppIcon.png" width="96" alt="">
 
-# 双通道 MP4 转换器
+# Dual-Channel MP4 Converter
 
-**Dual-Channel MP4 Converter** · macOS · [GPL-3.0-only](LICENSE)
+**v1.1.0** · [GitHub repository](https://github.com/JasonSean/dual-channel-mp4-converter) · [GitHub Release](https://github.com/JasonSean/dual-channel-mp4-converter/releases/tag/v1.1.0) · [GPL-3.0-only](LICENSE)
 
-将透明动效转成 WebGL 可播放的 H.264 MP4。应用把彩色画面和透明度蒙版并排写入同一帧，播放端只需解码一个视频。支持批量转换和中英文界面，素材在本机处理。
+Convert transparent motion graphics to H.264 MP4 for WebGL. Each frame stores color and opacity side by side, so the player only needs to decode one video. Batch processing runs locally on your Mac.
 
-## 使用
+## Download the app
 
-1. 添加 After Effects 导出的 ProRes 4444 MOV、Figma 导出的 VP9 Alpha WebM 或普通 MP4。
-2. 选择通道顺序、直通或预乘 Alpha、编码质量和音频选项。普通视频可以保持不透明、尝试黑底抠像或阻止转换。
-3. 选择输出目录并开始转换。默认文件名以 `-dual.mp4` 结尾。
+Check Apple menu  → **About This Mac** for your chip or processor. Both ZIPs include the media tools. You don't need to install FFmpeg or Node.js.
 
-## 播放端如何还原透明度
+| Mac | Minimum OS | Download v1.1.0 |
+| --- | --- | --- |
+| Apple silicon (M series) | macOS 14 | [Download for Apple silicon](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.1.0/Dual-Channel-MP4-Converter-1.1.0-arm64.zip) |
+| Intel | macOS 13 | [Download for Intel](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.1.0/Dual-Channel-MP4-Converter-1.1.0-x86_64.zip) |
 
-默认布局左侧为 RGB，右侧为灰度 Alpha，白色可见、黑色透明。例如 720 × 1280 的素材输出为 1440 × 1280，播放时仍以 720 × 1280 显示。普通播放器会看到两幅并排的画面。
+**The Windows version is in development. Stay tuned!**
 
-以下 GLSL 片段适用于默认布局和直通 Alpha。若选择 Alpha 在左，交换两处采样坐标。
+## Install
+
+1. Download the ZIP for your Mac. To verify it, type `shasum -a 256 ` in Terminal, drag the ZIP into the window and press Return. Compare the result with the matching filename in [SHA256SUMS.txt](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.1.0/SHA256SUMS.txt). Stop if the values differ.
+2. Double-click the ZIP, drag **双通道 MP4 转换器.app** into **Applications**, then open it.
+3. This release is ad hoc signed and has not been notarized by Apple. If macOS cannot verify the developer, check the download source and checksum. Only if you trust the app, go to **System Settings → Privacy & Security → Open Anyway** and confirm. Stop if macOS reports malware or a damaged file. [Apple’s guide](https://support.apple.com/en-us/102445)
+
+## Convert a video
+
+1. Click **Choose files** to add ProRes 4444 MOV, VP9 Alpha WebM or regular MP4 files.
+2. Set the channel order, straight or premultiplied alpha, encoding quality and audio preference. For a video without alpha, keep it opaque, try black background removal or block conversion.
+3. The app saves beside the source by default. Click **Choose folder** to change the destination, then **Start conversion**. Output filenames normally end in `-dual.mp4`.
+4. A conventional player shows two images side by side. Use the sampling example below to restore transparency.
+
+## Update
+
+Check the version in **About Dual-Channel MP4 Converter** in the app menu and compare it with the [latest release](https://github.com/JasonSean/dual-channel-mp4-converter/releases/latest). Updates are manual. Finish any active conversions, quit the app, download and verify the new ZIP for your chip, then extract it. Drag the new app into **Applications**, choose **Replace**, reopen it and check the version.
+
+## Restore transparency in WebGL
+
+The default layout stores RGB on the left and a grayscale alpha mask on the right. White is opaque and black is transparent. A 720 × 1280 source becomes a 1440 × 1280 MP4. Display the result at 720 × 1280.
+
+This GLSL example assumes straight alpha and the default channel order. Swap the sample coordinates for alpha on the left.
 
 ```glsl
 vec4 sampleDualMP4(sampler2D video, vec2 uv) {
@@ -27,11 +51,11 @@ vec4 sampleDualMP4(sampler2D video, vec2 uv) {
 }
 ```
 
-编码使用 VideoToolbox、H.264 Main、`yuv420p` 和 MP4 faststart。保留音频时转为 AAC。视频宽度翻倍后需在设备编码能力以内。
+The app uses VideoToolbox, H.264 Main, `yuv420p` and MP4 faststart. Audio is encoded as AAC when retained. The doubled width must fit the encoder’s limits.
 
-## 从源码运行
+## Run from source
 
-需要 macOS（Intel 13+ 或 Apple Silicon 14+）、Xcode Command Line Tools、Node.js 22+ 和 pnpm 11。使用与芯片匹配的原生终端和 Node.js。
+Use macOS 13+ on Intel or 14+ on Apple silicon, Xcode Command Line Tools, Node.js 22+ and pnpm 11. Run a native shell and Node.js build for your Mac.
 
 ```bash
 git clone https://github.com/JasonSean/dual-channel-mp4-converter.git
@@ -42,25 +66,25 @@ bash scripts/build-media.sh
 pnpm dev
 ```
 
-首次构建会下载并校验 libvpx 1.14.1 和 FFmpeg 7.1.1 源码，在本机编译后写入 `vendor/bin/`，替换其中同名工具。后续启动只需运行 `pnpm dev`。若已有这两个版本的源码归档，可将其放入 `vendor/sources/`，分别命名为 `libvpx-1.14.1.tar.gz` 和 `ffmpeg-7.1.1.tar.gz`。
+The build script downloads and verifies libvpx 1.14.1 and FFmpeg 7.1.1, compiles them and replaces the tools in `vendor/bin/`. For offline media builds, put `libvpx-1.14.1.tar.gz` and `ffmpeg-7.1.1.tar.gz` in `vendor/sources/`. Run `pnpm dev` for subsequent launches.
 
-单元测试只需 Node.js。集成测试需要上述转码工具和自备素材，可传入一个或多个文件，输出在 `work/integration-output/`。
+Unit tests only require Node.js. Integration tests require the media tools and one or more input files. Results go to `work/integration-output/`.
 
 ```bash
 node scripts/integration-test.cjs sample.mov sample.webm sample.mp4
 ```
 
-## 打包
+## Package on macOS
 
-完成上述构建后，在目标架构的 Mac 上运行对应命令。脚本会替换输出目录内的同名应用和 ZIP。应用采用本地临时签名，未经 Apple 公证。
+Run the command matching the build machine after completing the steps above. Packaging replaces the app and ZIP of the same name in the output directory.
 
-| 本机芯片 | 命令 | 输出目录 |
+| Build machine | Command | Output |
 | --- | --- | --- |
 | Intel | `pnpm package:mac` | `dist/` |
-| Apple Silicon | `bash scripts/package-mac.sh --arm64` | `dist/arm64/` |
+| Apple silicon | `bash scripts/package-mac.sh --arm64` | `dist/arm64/` |
 
-如需替换图标，更新方形原图 `assets/AppIcon-source.png`，运行 `swift scripts/generate_icon.swift` 后重新打包。
+To change the icon, replace the square PNG at `assets/AppIcon-source.png`, run `swift scripts/generate_icon.swift` and repackage.
 
-## 许可
+## License
 
-应用源码采用 [GNU GPL v3.0 only](LICENSE)。FFmpeg、libvpx、Electron、Chromium 和 Lucide 的许可信息见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+The application source is licensed under [GNU GPL v3.0 only](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for FFmpeg, libvpx, Electron, Chromium and Lucide.

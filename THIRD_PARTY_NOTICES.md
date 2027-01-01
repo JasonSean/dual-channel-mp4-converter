@@ -2,6 +2,8 @@
 
 This application processes media locally and bundles the following open-source components.
 
+The [v1.1.0 media source archive](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.1.0/Media-Sources-1.1.0.tar.gz) includes both upstream source archives and the build script used for the macOS media tools.
+
 ## FFmpeg 7.1.1
 
 FFmpeg is licensed primarily under the GNU Lesser General Public License 2.1 or later. The bundled build is configured without GPL or nonfree components and uses macOS VideoToolbox for H.264 encoding.
