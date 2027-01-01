@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+work/
+vendor/*
+!vendor/licenses/
+*.log
+.env*
+*.pem
+*.p12
+*.mov
+*.mp4
+*.webm

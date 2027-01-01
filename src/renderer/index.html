@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self'; style-src 'self'; img-src 'self' data: file:; media-src 'self' file: blob:; connect-src 'self' file:; object-src 'none';">
+  <title data-en="Dual-Channel MP4 Converter">双通道 MP4 转换器</title>
+  <link rel="icon" type="image/png" href="../../assets/AppIcon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="titlebar">
+      <img class="brand-mark" src="../../assets/AppIcon.png" alt="" draggable="false">
+      <div class="brand-copy">
+        <h1 data-en="Dual-Channel MP4 Converter">双通道 MP4 转换器</h1>
+      </div>
+      <div class="titlebar-spacer"></div>
+      <label class="language">
+        <i data-lucide="languages"></i>
+        <select id="language" aria-label="语言" data-en-aria-label="Language">
+          <option value="zh">简体中文</option>
+          <option value="en">English</option>
+        </select><i data-lucide="chevron-down"></i>
+      </label>
+      <div class="appearance segmented-control three-way" role="group" aria-label="外观" data-en-aria-label="Appearance">
+        <label title="浅色" data-en-title="Light"><input type="radio" name="theme" value="light" aria-label="浅色" data-en-aria-label="Light"><span><i data-lucide="sun"></i></span></label>
+        <label title="深色" data-en-title="Dark"><input type="radio" name="theme" value="dark" aria-label="深色" data-en-aria-label="Dark"><span><i data-lucide="moon"></i></span></label>
+        <label title="跟随系统" data-en-title="System"><input type="radio" name="theme" value="system" aria-label="跟随系统" data-en-aria-label="System"><span><i data-lucide="monitor"></i></span></label>
+      </div>
+    </header>
+    <div class="app-body">
+      <main class="workspace">
+        <section class="queue-section" aria-label="转换队列" data-en-aria-label="Conversion queue">
+          <div class="section-heading">
+            <div class="heading-group">
+              <h2 data-en="Conversion queue">转换队列</h2>
+              <span class="count-badge" id="queue-count">0</span>
+            </div>
+            <button class="icon-button is-hidden" id="clear-finished-button" type="button" title="清理已完成项" data-en-title="Clear finished">
+              <i data-lucide="list-checks"></i>
+            </button>
+            <button class="button secondary" id="add-files-button" type="button">
+              <i data-lucide="plus"></i><span data-en="Add videos">添加素材</span>
+            </button>
+          </div>
+          <div class="drop-zone" id="drop-zone">
+            <div class="empty-state" id="empty-state">
+              <div class="art" aria-hidden="true">
+                <div class="film back"></div>
+                <div class="film front"><div class="scenery"></div><b></b></div>
+                <i data-lucide="sparkle"></i><i data-lucide="sparkle"></i>
+              </div>
+              <strong data-en="Choose or drop videos here">选择或拖入视频文件</strong>
+              <p data-en="Add one or more MOV, WebM or MP4 files">支持 MOV、WebM 和 MP4，可批量添加</p>
+              <button class="button primary" id="browse-button" type="button"><i data-lucide="folder-open"></i><span data-en="Choose files">选择文件</span></button>
+            </div>
+            <div class="queue-list is-hidden" id="queue-list"></div>
+          </div>
+        </section>
+        <div class="selected-source">
+          <div id="selected-source-content" class="is-hidden">
+            <div class="source-info">
+              <div class="selected-file-name" id="selected-file-name"></div>
+              <div class="metadata-tags" id="selected-tags"></div>
+            </div>
+            <label class="setting-row is-hidden" id="source-alpha-row">
+              <span data-en="Source alpha">源 Alpha</span>
+              <select id="source-alpha-mode">
+                <option value="automatic" data-en="Auto">自动</option>
+                <option value="straight" data-en="Straight">直通</option>
+                <option value="premultiplied" data-en="Premultiplied">预乘</option>
+              </select>
+            </label>
+            <div class="auto-alpha-hint is-hidden" id="auto-alpha-hint"></div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="settings-panel" aria-label="转换设置" data-en-aria-label="Conversion settings">
+        <div class="settings-scroll">
+          <div class="panel-title"><i data-lucide="sliders-horizontal"></i><h2 data-en="Conversion settings">转换设置</h2></div>
+          <section class="setting-section">
+            <div class="setting-block">
+              <h3 data-en="Channel layout">通道布局</h3>
+              <div class="layouts" data-setting="layout">
+                <label><input type="radio" name="layout" value="color-left" checked>
+                  <span><b><i class="scenery"></i><i class="scenery mask"></i></b><em data-en="RGB on left">RGB 在左</em></span></label>
+                <label><input type="radio" name="layout" value="alpha-left">
+                  <span><b><i class="scenery mask"></i><i class="scenery"></i></b><em data-en="Alpha on left">Alpha 在左</em></span></label>
+              </div>
+              <p class="setting-description" id="dimensions">输出宽度为原始宽度的 2 倍，高度不变</p>
+            </div>
+            <div class="setting-block">
+              <h3 data-en="Output alpha">输出 Alpha</h3>
+              <div class="segmented-control" data-setting="output-alpha">
+                <label><input type="radio" name="output-alpha" value="straight" checked><span>Straight</span></label>
+                <label><input type="radio" name="output-alpha" value="premultiplied"><span>Premultiplied</span></label>
+              </div>
+            </div>
+          </section>
+
+          <div class="panel-divider"></div>
+
+          <section class="setting-section">
+            <h3><label for="no-alpha-policy" data-en="Videos without alpha">无 Alpha 素材</label></h3>
+            <select class="full-select" id="no-alpha-policy">
+              <option value="opaque" data-en="Keep opaque">保持不透明</option>
+              <option value="black-key" data-en="Remove black background (beta)">黑底抠像（实验）</option>
+              <option value="reject" data-en="Block conversion">阻止转换</option>
+            </select>
+            <p class="setting-description" id="no-alpha-description"></p>
+          </section>
+
+          <div class="panel-divider"></div>
+
+          <section class="setting-section">
+            <h3 data-en="Encoding quality">编码质量</h3>
+            <div class="segmented-control three-way" data-setting="quality">
+              <label><input type="radio" name="quality" value="balanced"><span data-en="Standard">标准</span></label>
+              <label><input type="radio" name="quality" value="high" checked><span data-en="High">高质量</span></label>
+              <label><input type="radio" name="quality" value="maximum"><span data-en="Maximum">极致</span></label>
+            </div>
+            <label class="toggle-row">
+              <span data-en="Keep audio">保留音频</span>
+              <input type="checkbox" id="preserve-audio" checked>
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </section>
+
+        </div>
+      </aside>
+    </div>
+    <footer class="action-bar">
+      <div class="folder-icon"><i data-lucide="folder"></i></div>
+      <div class="output-section">
+        <h3 data-en="Save to">输出位置</h3>
+        <span id="output-location"></span>
+      </div>
+      <button class="text-button" id="choose-output-button" type="button" data-en="Choose folder">选择文件夹</button>
+      <button class="text-button subtle is-hidden" id="reset-output-button" type="button" data-en="Reset">恢复默认</button>
+      <div class="action-spacer"></div>
+      <div class="privacy-status" id="idle-status">
+        <i data-lucide="shield-check"></i><span data-en="Processed locally">所有转换均在本机完成</span>
+      </div>
+      <div class="overall-progress is-hidden" id="overall-progress">
+        <div class="progress-track"><span id="overall-progress-bar"></span></div>
+        <span id="overall-progress-label">0%</span>
+      </div>
+      <button class="button danger is-hidden" id="cancel-button" type="button">
+        <i data-lucide="square"></i><span data-en="Cancel">取消</span>
+      </button>
+      <button class="button primary" id="start-button" type="button" disabled>
+        <i data-lucide="play"></i><span data-en="Start conversion">开始转换</span>
+      </button>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop is-hidden" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="preview-dialog">
+      <header class="preview-header">
+        <div>
+          <h2 id="preview-title" data-en="Transparency preview">透明合成预览</h2>
+          <p id="preview-file-name"></p>
+        </div>
+        <div class="preview-actions">
+          <div class="segmented-control preview-background">
+            <label><input type="radio" name="preview-bg" value="checker" checked><span data-en="Transparent">透明</span></label>
+            <label><input type="radio" name="preview-bg" value="white"><span data-en="White">白色</span></label>
+            <label><input type="radio" name="preview-bg" value="black"><span data-en="Black">黑色</span></label>
+          </div>
+          <button class="icon-button bordered" id="close-preview-button" type="button" title="关闭预览" data-en-title="Close preview"><i data-lucide="x"></i></button>
+        </div>
+      </header>
+      <div class="preview-stage">
+        <video id="preview-video" muted loop playsinline></video>
+        <canvas id="preview-canvas"></canvas>
+      </div>
+      <footer class="preview-footer">
+        <span id="preview-layout-label"></span>
+        <span id="preview-alpha-label"></span>
+        <span data-en="Click the video to pause or resume">点击画面可暂停或继续</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast is-hidden" id="toast" role="status"></div>
+
+  <script src="../../node_modules/lucide/dist/umd/lucide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
