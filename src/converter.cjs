@@ -32,7 +32,7 @@ function metadataFromProbe(root, filePath) {
     throw new Error('无法读取视频尺寸、帧率或时长。');
   }
   const pixelFormat = video.pix_fmt || 'unknown';
-  const alphaTag = String(tags.alpha_mode || '') === '1';
+  const alphaTag = String(tags.alpha_mode || tags.ALPHA_MODE || '') === '1';
   const hasAlpha = alphaTag || hasAlphaPixelFormat(pixelFormat);
   const codec = video.codec_name || 'unknown';
 
@@ -59,7 +59,7 @@ function metadataFromProbe(root, filePath) {
 
 function runCapture(executable, args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(executable, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const stdout = [];
     const stderr = [];
     child.stdout.on('data', (chunk) => stdout.push(chunk));
@@ -152,7 +152,7 @@ function targetBitrate(metadata, quality) {
   return Math.min(Math.max(Math.round(calculated), config.floor), 80_000_000);
 }
 
-function buildFFmpegArgs(plan) {
+function buildFFmpegArgs(plan, platform = process.platform) {
   const { metadata, options, sourcePath, destinationPath } = plan;
   if (!metadata.hasAlpha && options.noAlphaPolicy === 'reject') {
     throw new Error('该素材没有 Alpha，当前策略已设置为阻止转换。');
@@ -168,10 +168,14 @@ function buildFFmpegArgs(plan) {
     args.push('-an');
   }
 
+  if (platform === 'win32') {
+    const crf = { balanced: '21', high: '17', maximum: '14' };
+    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', crf[options.quality]);
+  } else {
+    args.push('-c:v', 'h264_videotoolbox', '-b:v', String(targetBitrate(metadata, options.quality)));
+  }
   args.push(
-    '-c:v', 'h264_videotoolbox',
     '-profile:v', 'main',
-    '-b:v', String(targetBitrate(metadata, options.quality)),
     '-pix_fmt', 'yuv420p',
     '-tag:v', 'avc1',
     '-colorspace', 'bt709',
@@ -212,13 +216,13 @@ function makePlan(job, options) {
 
 function runConversion(plan, ffmpegPath, handlers = {}) {
   const args = buildFFmpegArgs(plan);
-  const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(ffmpegPath, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let progressBuffer = '';
   let stderr = '';
 
   child.stdout.on('data', (chunk) => {
     progressBuffer += chunk.toString('utf8');
-    const lines = progressBuffer.split('\n');
+    const lines = progressBuffer.split(/\r?\n/);
     progressBuffer = lines.pop() || '';
     for (const line of lines) {
       const [key, value] = line.split('=', 2);

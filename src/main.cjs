@@ -13,6 +13,8 @@ const {
 } = require('./converter.cjs');
 
 const appIcon = path.join(__dirname, '..', 'assets', 'AppIcon.png');
+const windows = process.platform === 'win32';
+if (windows) app.setAppUserModelId('JasonSean.DualChannelMP4Converter');
 let language = 'zh';
 function t(zh, en) {
   return language === 'en' ? en : zh;
@@ -24,6 +26,7 @@ let cancellationRequested = false;
 let queueRunning = false;
 
 function hardwareLabel() {
+  if (windows) return require('node:os').cpus()[0]?.model?.trim() || 'Windows x64';
   if (process.arch === 'arm64') return 'Apple Silicon';
   const readFlag = (key) => {
     try {
@@ -50,15 +53,22 @@ function showAbout() {
 }
 
 function toolPath(name) {
-  if (app.isPackaged) return path.join(process.resourcesPath, 'bin', name);
-  return path.join(__dirname, '..', 'vendor', 'bin', name);
+  const bin = app.isPackaged ? path.join(process.resourcesPath, 'bin')
+    : path.join(__dirname, '..', 'vendor', windows ? 'bin-win32-x64' : 'bin');
+  return path.join(bin, windows ? name + '.exe' : name);
 }
 
 function assertBundledTools() {
   for (const name of ['ffmpeg', 'ffprobe']) {
     const executable = toolPath(name);
-    if (!fs.existsSync(executable)) throw new Error(`内置 ${name} 不存在：${executable}`);
+    if (!fs.existsSync(executable)) throw new Error(t(`内置 ${name} 不存在：${executable}`, `Missing bundled ${name} at ${executable}`));
   }
+}
+
+function windowControls() {
+  return nativeTheme.shouldUseDarkColors
+    ? { color: '#1c212c', symbolColor: '#eef3ff', height: 63 }
+    : { color: '#ffffff', symbolColor: '#192338', height: 63 };
 }
 
 function createWindow() {
@@ -70,8 +80,14 @@ function createWindow() {
     minHeight: 700,
     show: false,
     title: '双通道 MP4 转换器',
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 18, y: 25 },
+    ...(windows ? {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: windowControls(),
+      autoHideMenuBar: true
+    } : {
+      titleBarStyle: 'hiddenInset',
+      trafficLightPosition: { x: 18, y: 25 }
+    }),
     backgroundColor: '#f5f5f4',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -109,10 +125,9 @@ function installMenu() {
       submenu: [
         { label: t('关于双通道 MP4 转换器', 'About Dual-Channel MP4 Converter'), click: showAbout },
         { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
-        { type: 'separator' },
+        ...(windows ? [] : [
+          { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }
+        ]),
         { role: 'quit' }
       ]
     },
@@ -138,10 +153,10 @@ function installMenu() {
         { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }
       ]
     },
-    {
+    ...(windows ? [] : [{
       label: t('窗口', 'Window'),
       submenu: [{ role: 'minimize' }, { role: 'zoom' }, { role: 'front' }]
-    }
+    }])
   ];
   const labels = {
     hide: ['隐藏转换器', 'Hide Converter'], hideOthers: ['隐藏其他', 'Hide Others'],
@@ -160,6 +175,9 @@ function installMenu() {
 }
 
 function registerIPC() {
+  ipcMain.on('ui:about', event => {
+    if (event.sender === mainWindow?.webContents) showAbout();
+  });
   ipcMain.on('ui:preferences', (event, options) => {
     if (event.sender !== mainWindow?.webContents) return;
     if (['light', 'dark', 'system'].includes(options.theme)) {
@@ -256,6 +274,9 @@ app.whenReady().then(() => {
   if (!app.isPackaged && app.dock) {
     app.dock.setIcon(path.join(__dirname, '..', 'assets', 'AppIcon.iconset', 'icon_512x512@2x.png'));
   }
+  if (windows) nativeTheme.on('updated', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setTitleBarOverlay(windowControls());
+  });
   registerIPC();
   installMenu();
   createWindow();

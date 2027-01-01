@@ -1,19 +1,22 @@
 {
   "name": "dual-channel-mp4-converter",
-  "version": "1.1.0",
-  "description": "Local macOS converter for WebGL dual-channel MP4 assets",
+  "version": "1.2.0",
+  "description": "Local macOS and Windows converter for WebGL dual-channel MP4 assets",
   "main": "src/main.cjs",
   "author": "JasonSean",
   "license": "GPL-3.0-only",
   "scripts": {
     "dev": "electron .",
-    "test": "node --test Tests/*.test.cjs",
+    "test": "node --test Tests/converter.test.cjs",
+    "package:win": "node scripts/package-win.mjs",
     "package:mac": "bash scripts/package-mac.sh"
   },
   "dependencies": {
     "lucide": "^0.468.0"
   },
   "devDependencies": {
-    "electron": "^33.2.1"
+    "electron": "^33.2.1",
+    "fflate": "0.8.2",
+    "resedit": "3.1.1"
   }
 }

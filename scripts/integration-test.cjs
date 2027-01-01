@@ -10,9 +10,9 @@ const {
 } = require('../src/converter.cjs');
 
 const root = path.resolve(__dirname, '..');
-const bin = process.env.BIN_DIR || path.join(root, 'vendor/bin');
-const ffmpeg = path.join(bin, 'ffmpeg');
-const ffprobe = path.join(bin, 'ffprobe');
+const bin = process.env.BIN_DIR || path.join(root, 'vendor', process.platform === 'win32' ? 'bin-win32-x64' : 'bin');
+const ffmpeg = path.join(bin, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+const ffprobe = path.join(bin, process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe');
 const outputDirectory = path.join(root, 'work/integration-output');
 const inputs = process.argv.slice(2);
 if (!inputs.length) {

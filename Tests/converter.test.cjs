@@ -95,10 +95,33 @@ test('doubles source width while packing full-size channels', () => {
   assert.doesNotMatch(alphaLeftGraph, /scale=w=/);
   assert.match(alphaLeftGraph, /\[alpha\]\[color\]hstack/);
 
-  const args = buildFFmpegArgs(plan(webmMetadata, { preserveAudio: true }));
+  const args = buildFFmpegArgs(plan(webmMetadata, { preserveAudio: true }), 'darwin');
   assert.ok(args.indexOf('libvpx-vp9') < args.indexOf('-i'));
   assert.ok(args.includes('h264_videotoolbox'));
   assert.ok(args.includes('yuv420p'));
   assert.ok(args.includes('+faststart'));
   assert.equal(path.basename(args.at(-1)), 'output.mp4');
+});
+
+test('Windows uses the same channel graph and a CPU encoder at all three quality levels', () => {
+  for (const [quality, crf] of [['balanced', '21'], ['high', '17'], ['maximum', '14']]) {
+    const job = plan(proresMetadata, { quality, layout: 'alpha-left' });
+    const win = buildFFmpegArgs(job, 'win32');
+    const mac = buildFFmpegArgs(job, 'darwin');
+    assert.equal(win[win.indexOf('-filter_complex') + 1], mac[mac.indexOf('-filter_complex') + 1]);
+    assert.equal(win[win.indexOf('-crf') + 1], crf);
+    assert.ok(!win.includes('h264_videotoolbox'));
+    for (const option of ['libx264', 'main', 'aac', 'yuv420p', '+faststart']) assert.ok(win.includes(option));
+  }
+});
+
+test('Windows handles spaces, Unicode, VP9 alpha and disabled audio', () => {
+  const job = plan(webmMetadata, { preserveAudio: false, outputAlphaMode: 'premultiplied' });
+  job.sourcePath = String.raw`C:\测试 素材\示例 & 1.webm`;
+  const args = buildFFmpegArgs(job, 'win32');
+  assert.equal(args[args.indexOf('-i') + 1], job.sourcePath);
+  assert.ok(args.includes('libvpx-vp9'));
+  assert.ok(args.includes('-an'));
+  assert.ok(args.includes('libx264'));
+  assert.throws(() => buildFFmpegArgs(plan({ ...webmMetadata, hasAlpha: false }, {noAlphaPolicy:'reject'}), 'win32'), /Alpha/);
 });

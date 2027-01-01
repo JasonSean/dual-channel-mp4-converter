@@ -4,7 +4,7 @@
   --ink:#192338; --muted:#606e85; --line:#dfe4ed; --edge:#cfd7e4;
   --accent:#235fdb; --tint:#edf4ff; --dash:#b6c9eb; --dot:#dce6f6;
   --green:#168158; --red:#c73846; --shadow:0 18px 55px #10254033;
-  font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei UI",sans-serif;
 }
 :root[data-theme=dark] {
   color-scheme:dark;
@@ -30,6 +30,10 @@ h3 { font-size:13px; font-weight:600 }
 }
 .titlebar,.action-bar { background:var(--surface); padding:0 26px }
 .titlebar { padding-left:92px; border-bottom:1px solid var(--line); -webkit-app-region:drag }
+:root[data-platform=win32] .titlebar { padding-left:26px; padding-right:max(162px,calc(100vw - env(titlebar-area-width,100vw) + 22px)) }
+.brand-copy { display:flex; align-items:center; gap:10px; white-space:nowrap }
+#app-version { -webkit-app-region:no-drag; font-size:12px; font-weight:550; font-variant-numeric:tabular-nums; padding:4px 8px; line-height:16px; border-radius:7px; color:var(--muted); background:var(--subtle) }
+#app-version:hover { background:var(--tint); color:var(--accent) }
 .brand-mark { width:32px; height:32px }
 .titlebar-spacer,.action-spacer,.heading-group { flex:1 }
 .language,.appearance { -webkit-app-region:no-drag }
@@ -93,7 +97,7 @@ select:hover { border-color:var(--accent) }
 .layouts input,.segmented-control input,.toggle-row input { position:absolute; opacity:0; width:1px; height:1px }
 .layouts span { display:block; padding:6px; border-radius:10px; border:1px solid var(--edge); text-align:center }
 .layouts b { height:48px; display:flex; overflow:hidden; border-radius:5px }
-.layouts em { font:550 12px/1.4 -apple-system,"PingFang SC",sans-serif; display:block; margin-top:6px }
+.layouts em { font:550 12px/1.4 -apple-system,"PingFang SC","Segoe UI","Microsoft YaHei UI",sans-serif; display:block; margin-top:6px }
 .layouts input:checked + span { border-color:var(--accent); background:var(--tint); color:var(--accent); box-shadow:0 0 0 .5px var(--accent) }
 .layouts label:hover span { border-color:var(--accent) }
 .segmented-control { gap:2px; padding:3px; background:var(--subtle); border-radius:9px }

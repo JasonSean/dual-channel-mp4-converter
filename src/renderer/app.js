@@ -1,6 +1,10 @@
 'use strict';
 
 const api = window.converterAPI;
+document.documentElement.dataset.platform = api.platform;
+const versionButton = document.getElementById('app-version');
+versionButton.textContent = 'v' + api.version;
+versionButton.addEventListener('click', () => api.showAbout());
 const elements = {
   addFiles: document.getElementById('add-files-button'),
   browse: document.getElementById('browse-button'),
@@ -181,7 +185,7 @@ function formatCodec(metadata) {
 }
 
 function fileNameFromPath(filePath) {
-  return filePath.split('/').pop() || filePath;
+  return filePath.split(/[\\/]/).pop() || filePath;
 }
 
 function statusVisual(status) {
@@ -200,7 +204,9 @@ function rowActions(job) {
   }
   if (job.status === 'completed') {
     add('preview', 'play', t('透明预览', 'Preview transparency'));
-    add('reveal', 'folder', t('在 Finder 中显示', 'Show in Finder'));
+    add('reveal', 'folder', api.platform === 'win32'
+      ? t('在文件资源管理器中显示', 'Show in File Explorer')
+      : t('在 Finder 中显示', 'Show in Finder'));
   } else if (job.status === 'error' || job.status === 'cancelled') {
     add('retry', 'rotate-ccw', t('重试', 'Retry'));
   }

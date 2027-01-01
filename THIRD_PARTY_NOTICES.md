@@ -1,32 +1,26 @@
-# Third-party notices
+# Third-party notices · 第三方声明
 
-This application processes media locally and bundles the following open-source components.
-
-The [v1.1.0 media source archive](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.1.0/Media-Sources-1.1.0.tar.gz) includes both upstream source archives and the build script used for the macOS media tools.
+The [v1.2.0 media sources](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Media-Sources-1.2.0.tar.gz) include the original archives, licenses and build scripts for both platforms. 两个平台的媒体组件源码、许可证和构建脚本随本版本一并提供。
 
 ## FFmpeg 7.1.1
 
-FFmpeg is licensed primarily under the GNU Lesser General Public License 2.1 or later. The bundled build is configured without GPL or nonfree components and uses macOS VideoToolbox for H.264 encoding.
-
-- Project: https://ffmpeg.org/
-- Corresponding source: https://github.com/FFmpeg/FFmpeg/tree/n7.1.1
-- License details: `licenses/ffmpeg.LICENSE` inside the application resources
+- [FFmpeg](https://ffmpeg.org/) · [Source](https://github.com/FFmpeg/FFmpeg/tree/n7.1.1)
+- macOS uses an LGPL 2.1+ build with VideoToolbox and no GPL or nonfree components.
+- Windows uses a GPL 2+ build with libx264. The application invokes ffmpeg and ffprobe as separate command-line programs.
+- See the licenses directory and the source archive for configuration and license texts.
 
 ## libvpx 1.14.1
 
-libvpx is distributed under a BSD-style license. It is included to decode VP9 WebM files with Alpha.
+Both builds include [libvpx](https://github.com/webmproject/libvpx/tree/v1.14.1) for VP9 alpha decoding under its BSD-style license.
 
-- Project: https://chromium.googlesource.com/webm/libvpx/
-- Corresponding source: https://github.com/webmproject/libvpx/tree/v1.14.1
+## x264 (Windows only)
+
+The Windows media tools use [x264](https://code.videolan.org/videolan/x264) for H.264 software encoding under GPL 2 or later. [Source revision 31e19f9](https://github.com/mirror/x264/tree/31e19f92f00c7003fa115047ce50978bc98c3a0d).
 
 ## Electron and Chromium
 
-Electron is distributed under the MIT license and includes Chromium and Node.js. The packaging script copies both license files to Contents/Resources/licenses.
-
-- Project: https://www.electronjs.org/
+[Electron](https://www.electronjs.org/) is distributed under the MIT license and includes Chromium and Node.js. Electron and Chromium notices are in Contents/Resources/licenses on macOS and next to the executable on Windows.
 
 ## Lucide
 
-Lucide icons are distributed under the ISC license.
-
-- Project: https://lucide.dev/
+[Lucide](https://lucide.dev/) icons are distributed under ISC and MIT terms. See licenses/lucide.LICENSE.
