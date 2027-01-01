@@ -14,6 +14,11 @@
 
 应用提供简体中文和英文界面，所有转换都在本机完成，素材无需上传。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark-zh-CN.webp">
+  <img src="docs/screenshots/home-light-zh-CN.webp" alt="双通道 MP4 转换器的 macOS 主界面，左侧可拖入视频，右侧可设置通道布局、透明度和编码质量" width="100%">
+</picture>
+
 ## 下载应用
 
 Windows 请选 x64 版。Mac 可在苹果菜单  →「关于本机」查看芯片或处理器。安装包已包含转码工具，无需另外安装 FFmpeg 或 Node.js。
@@ -46,6 +51,10 @@ Windows 请选 x64 版。Mac 可在苹果菜单  →「关于本机」查看�
 2. 选择通道顺序、直通或预乘 Alpha、编码质量和音频选项。对没有透明通道的视频，可保持不透明、尝试黑底抠像或阻止转换。
 3. 默认保存到源文件所在目录。可点「选择文件夹」更换位置，再点「开始转换」。输出文件名默认以 `-dual.mp4` 结尾。
 4. 点击已完成项的播放图标，可在透明、白色或黑色背景下预览。文件夹图标可在文件资源管理器或 Finder 中定位输出文件。普通播放器会显示左右两幅画面，这是正常现象。要还原透明效果，请按下方示例在播放端合成。
+
+| 批量转换队列 | 透明合成预览 |
+| :---: | :---: |
+| [![五个 MOV、WebM 和 MP4 文件均已转换完成](docs/screenshots/queue-zh-CN.webp)](docs/screenshots/queue-zh-CN.webp) | [![棋盘格背景上的花朵和花瓣，展示透明区域](docs/screenshots/preview-zh-CN.webp)](docs/screenshots/preview-zh-CN.webp) |
 
 ## 更新
 

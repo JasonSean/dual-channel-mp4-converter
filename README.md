@@ -14,6 +14,11 @@ By default, each frame holds the color image (RGB) on the left and a grayscale o
 
 The interface is available in Simplified Chinese and English. All conversions run locally on your computer, so you never need to upload your files.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark-en.webp">
+  <img src="docs/screenshots/home-light-en.webp" alt="Dual-Channel MP4 Converter on macOS with a video drop area and settings for channel layout, alpha and encoding quality" width="100%">
+</picture>
+
 ## Download the app
 
 Choose x64 on Windows. On Mac, check Apple menu  → **About This Mac** for your processor. All ZIPs include the media tools. You don't need to install FFmpeg or Node.js.
@@ -46,6 +51,10 @@ Use the top-right controls to switch between Simplified Chinese and English and 
 2. Set the channel order, straight or premultiplied alpha, encoding quality and audio preference. For a video without alpha, keep it opaque, try black background removal or block conversion.
 3. The app saves beside the source by default. Click **Choose folder** to change the destination, then **Start conversion**. Output filenames normally end in `-dual.mp4`.
 4. Click the play icon on a completed item to preview transparency on a checkerboard, white or black. The folder icon reveals the file in File Explorer or Finder. A conventional player shows two images side by side. Use the sampling example below to restore transparency.
+
+| Batch conversion queue | Transparency preview |
+| :---: | :---: |
+| [![Five completed MOV, WebM and MP4 conversions](docs/screenshots/queue-en.webp)](docs/screenshots/queue-en.webp) | [![Pink blossoms and petals over a checkerboard showing transparent areas](docs/screenshots/preview-en.webp)](docs/screenshots/preview-en.webp) |
 
 ## Update
 
