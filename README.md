@@ -25,8 +25,8 @@ Choose x64 on Windows. On Mac, check Apple menu  → **About This Mac** for y
 
 | Platform | OS | Download v1.2.0 |
 | --- | --- | --- |
-| Mac · Apple silicon (M series) | macOS 14 | [Download for Apple silicon](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-arm64.zip) |
-| Mac · Intel | macOS 13 | [Download for Intel](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-x86_64.zip) |
+| Mac · Apple silicon (M series) | macOS 14+ | [Download for Apple silicon](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-arm64.zip) |
+| Mac · Intel | macOS 13+ | [Download for Intel](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-x86_64.zip) |
 | Windows · Intel / AMD x64 | Windows 10 / 11 | [Download Windows portable ZIP](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-win32-x64.zip) |
 
 ## Install

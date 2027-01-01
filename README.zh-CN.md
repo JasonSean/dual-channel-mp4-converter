@@ -25,8 +25,8 @@ Windows 请选 x64 版。Mac 可在苹果菜单  →「关于本机」查看�
 
 | 平台 | 系统 | 下载 v1.2.0 |
 | --- | --- | --- |
-| Mac · Apple Silicon（M 系列） | macOS 14 | [下载 Apple Silicon 版](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-arm64.zip) |
-| Mac · Intel | macOS 13 | [下载 Intel 版](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-x86_64.zip) |
+| Mac · Apple Silicon（M 系列） | macOS 14+ | [下载 Apple Silicon 版](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-arm64.zip) |
+| Mac · Intel | macOS 13+ | [下载 Intel 版](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-x86_64.zip) |
 | Windows · Intel / AMD x64 | Windows 10 / 11 | [下载 Windows 免安装版](https://github.com/JasonSean/dual-channel-mp4-converter/releases/download/v1.2.0/Dual-Channel-MP4-Converter-1.2.0-win32-x64.zip) |
 
 ## 安装
